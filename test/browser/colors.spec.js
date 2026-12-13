@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 		(route) => route.abort(),
 	);
 	await page.route(
-		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.1.0/**',
+		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/**',
 		(route) => route.abort(),
 	);
 });
@@ -1042,7 +1042,7 @@ for (const demo of ['index.html', 'esm.html', 'unpkg.html']) {
 				(route) => route.abort(),
 			);
 			await context.route(
-				'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.1.0/**',
+				'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/**',
 				(route) => route.abort(),
 			);
 			const page = await context.newPage();
