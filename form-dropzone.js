@@ -93,6 +93,15 @@ function sharedLabels(document) {
  *
  * @element form-dropzone
  *
+ * @attr {string} lang - Selects supplied shared message plural forms using Intl.PluralRules and the outcome count.
+ * Checks the host, then its nearest ancestor with lang, crossing shadow hosts when no lang is found in the current tree.
+ * An explicit empty lang stops lookup; empty or missing effective language uses runtime-default rules.
+ * Invalid language is logged and falls back to the authored other form; a missing plural category also uses other.
+ * Nonempty instance message attributes/properties override shared messages; shared strings and component defaults do not use plural selection.
+ * Language is re-evaluated for shared plural objects on the next drop with a nonempty outcome, not on lang mutation or picker changes.
+ * refresh() reloads shared configuration but does not replay announcements or relabel text based on lang.
+ * This selects authored forms; it does not fetch or translate messages.
+ * Native API provenance is separate from DOM language lookup: lang is inherited from HTMLElement (global:).
  * @attr {string} drop-label - Drop instruction shown before the file label
  * @attr {string} separator-label - Text shown between the drop instruction and file label
  * @attr {string} received-message - Announcement template for accepted files

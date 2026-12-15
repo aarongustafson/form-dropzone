@@ -155,13 +155,18 @@ they do not accept JSON. Message getters return the effective string, using
 Shared labels must be nonempty strings. Shared messages accept either a
 nonempty string or a plural object with a required `other` string and optional
 `zero`, `one`, `two`, `few`, and `many` strings. `Intl.PluralRules` selects the
-category using the nearest inherited `lang`, including across shadow hosts;
+category using `lang` on the host or its nearest ancestor with `lang`, crossing
+shadow hosts when no `lang` is found in the current tree;
 a missing category uses that message’s `other` phrase. An explicit empty
-`lang` stops inheritance. Without a language value, browser locale resolution
-applies.
+`lang` stops lookup. An empty or missing effective language uses the runtime’s
+default plural rules.
 An invalid language is logged and uses the authored `other` phrase. Language
-changes affect the next drop; the component ships no translation catalog or
-language-selection registry.
+is re-evaluated for shared plural objects on the next drop with a nonempty
+outcome. Changing `lang` or using the picker does not replay announcements or
+relabel text, and `refresh()` reloads shared configuration without replaying
+announcements. This selects supplied plural forms; it does not fetch or translate
+messages. The manifest’s native `HTMLElement` provenance describes the API’s
+origin, not the DOM language lookup.
 
 Both tokens can repeat, move, or be omitted. `{count}` remains the decimal
 count for that outcome; `{files}` remains the comma-separated filename list.
