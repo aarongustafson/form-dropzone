@@ -1,0 +1,15 @@
+<form action="#">
+	<form-dropzone
+		drop-label="Déposez les fichiers ici"
+		separator-label="ou"
+		received-message="Fichier reçu : {files}."
+		rejected-type-message="Type refusé : {files}."
+		rejected-multiple-message="Un seul fichier est autorisé. Refusé : {files}."
+	>
+		<label for="french-pdf">Choisir un PDF</label>
+		<input id="french-pdf" name="french-pdf" type="file" accept=".pdf" />
+	</form-dropzone>
+	<div class="selection-log" data-log-for="french-pdf">
+		<strong>Sélection :</strong> Aucun fichier
+	</div>
+</form>

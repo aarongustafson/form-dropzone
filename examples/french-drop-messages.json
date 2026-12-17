@@ -1,0 +1,22 @@
+{
+	"id": "french-drop-messages",
+	"title": "French text and messages",
+	"description": "french-drop-messages/description.html",
+	"lang": "fr",
+	"dir": "ltr",
+	"labels": {
+		"code": "Code des instructions et messages en français",
+		"live": "Exemple interactif"
+	},
+	"live": {
+		"html": "french-drop-messages/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "french-drop-messages/example.html",
+			"language": "html",
+			"include": ["L2-L11"]
+		}
+	]
+}

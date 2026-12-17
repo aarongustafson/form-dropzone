@@ -1,0 +1,305 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-dropzone",
+	"component": {
+		"package": "@aarongustafson/form-dropzone",
+		"tagName": "form-dropzone",
+		"registrationExport": "./define.js",
+		"version": "1.1.1"
+	},
+	"styles": ".selection-log {\n\tbackground: Field;\n\tborder-inline-start: 4px solid FieldText;\n\tborder-radius: 4px;\n\tcolor: FieldText;\n\tmargin-block-start: 1rem;\n\tpadding: 0.75rem;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-dropzone.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "single-file-picker",
+			"title": "Associate the label with for",
+			"description": "<p>\n\tWithout <code>accept</code> or <code>multiple</code>, the first dropped file\n\tis selected and any additional files are rejected with an accessible\n\tannouncement.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Any file type code 1",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "single-file-picker/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "single-file-picker/example.html",
+					"language": "html",
+					"code": "<form-dropzone>\n  <label for=\"basic-file\">Choose a file</label>\n  <input id=\"basic-file\" name=\"basic-file\" type=\"file\" />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone&gt;</mark>\n  &lt;label for=&quot;basic-file&quot;&gt;Choose a file&lt;/label&gt;\n  &lt;input id=&quot;basic-file&quot; name=&quot;basic-file&quot; type=&quot;file&quot; /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone>\n\t\t<label for=\"basic-file\">Choose a file</label>\n\t\t<input id=\"basic-file\" name=\"basic-file\" type=\"file\" />\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"basic-file\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "wrapping-label",
+			"title": "Wrap the input in its label",
+			"description": "<p>\n\tThe label can also contain the file input. Both patterns keep the native\n\tpicker usable before registration or when drag-and-drop is unavailable.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Input nested in its label code 6",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "wrapping-label/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "wrapping-label/example.html",
+					"language": "html",
+					"code": "<form-dropzone>\n  <label>\n    Choose a spreadsheet\n    <input name=\"spreadsheet\" type=\"file\" accept=\".csv,.xlsx\" />\n  </label>\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone&gt;</mark>\n<mark>  &lt;label&gt;</mark>\n    Choose a spreadsheet\n    &lt;input name=&quot;spreadsheet&quot; type=&quot;file&quot; accept=&quot;.csv,.xlsx&quot; /&gt;\n<mark>  &lt;/label&gt;</mark>\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone>\n\t\t<label>\n\t\t\tChoose a spreadsheet\n\t\t\t<input name=\"spreadsheet\" type=\"file\" accept=\".csv,.xlsx\" />\n\t\t</label>\n\t</form-dropzone>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "mixed-file-drop",
+			"title": "Mixed accept syntax",
+			"description": "<p>\n\tThis input accepts PDF filenames, plain text MIME types, and any image MIME\n\ttype. Drop a PDF and an audio file: the PDF replaces the previous selection,\n\tand the audio file is rejected and named in the announcement. A drop with no\n\taccepted files leaves the selection unchanged.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Mixed accept syntax code 2",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "mixed-file-drop/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "mixed-file-drop/example.html",
+					"language": "html",
+					"code": "<form-dropzone>\n  <label for=\"mixed-files\">Choose documents or images</label>\n  <input\n    id=\"mixed-files\"\n    name=\"mixed-files\"\n    type=\"file\"\n    accept=\".pdf,text/plain,image/*\"\n    multiple=\"\"\n  />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone&gt;</mark>\n  &lt;label for=&quot;mixed-files&quot;&gt;Choose documents or images&lt;/label&gt;\n  &lt;input\n    id=&quot;mixed-files&quot;\n    name=&quot;mixed-files&quot;\n    type=&quot;file&quot;\n<mark>    accept=&quot;.pdf,text/plain,image/*&quot;</mark>\n<mark>    multiple=&quot;&quot;</mark>\n  /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone>\n\t\t<label for=\"mixed-files\">Choose documents or images</label>\n\t\t<input\n\t\t\tid=\"mixed-files\"\n\t\t\tname=\"mixed-files\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\".pdf,text/plain,image/*\"\n\t\t\tmultiple=\"\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"mixed-files\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "image-preview-grid",
+			"title": "Multiple image preview grid",
+			"description": "<p>\n\tSelect several images to see a grid of cropped previews. Selecting again\n\treplaces the previews. Non-image files can remain selected when allowed by\n\tthe input, but only image MIME types get previews.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Multiple image preview grid code 3",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "image-preview-grid/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "image-preview-grid/example.html",
+					"language": "html",
+					"code": "<form-dropzone preview-images=\"\">\n  <label for=\"preview-images\">Choose images</label>\n  <input\n    id=\"preview-images\"\n    name=\"preview-images\"\n    type=\"file\"\n    accept=\"image/*\"\n    multiple=\"\"\n  />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone preview-images=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;preview-images&quot;&gt;Choose images&lt;/label&gt;\n  &lt;input\n    id=&quot;preview-images&quot;\n    name=&quot;preview-images&quot;\n    type=&quot;file&quot;\n    accept=&quot;image/*&quot;\n    multiple=&quot;&quot;\n  /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone preview-images=\"\">\n\t\t<label for=\"preview-images\">Choose images</label>\n\t\t<input\n\t\t\tid=\"preview-images\"\n\t\t\tname=\"preview-images\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\"image/*\"\n\t\t\tmultiple=\"\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"preview-images\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "english-drop-messages",
+			"title": "Custom English announcements",
+			"description": "<p>\n\tDrop multiple PDFs plus a non-PDF file to produce received, file-type\n\trejection, and single-file limit messages in one announcement. The visible\n\tresult list uses <code>form-dropzone:drop</code> to show accepted files and\n\tboth rejection categories without watching the live region.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Custom English announcements code 4",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "english-drop-messages/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "english-drop-messages/example.html",
+					"language": "html",
+					"code": "<form-dropzone\n  id=\"english-announcements-zone\"\n  received-message=\"Ready to upload {count}: {files}.\"\n  rejected-type-message=\"Not accepted: {files}. Choose a PDF.\"\n  rejected-multiple-message=\"Only the first PDF was added. Extra: {files}.\"\n>\n  <label for=\"custom-announcements\">Choose one PDF</label>\n  <input\n    id=\"custom-announcements\"\n    name=\"custom-announcements\"\n    type=\"file\"\n    accept=\".pdf\"\n  />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone\n  id=&quot;english-announcements-zone&quot;\n  received-message=&quot;Ready to upload {count}: {files}.&quot;\n  rejected-type-message=&quot;Not accepted: {files}. Choose a PDF.&quot;\n  rejected-multiple-message=&quot;Only the first PDF was added. Extra: {files}.&quot;\n&gt;</mark>\n  &lt;label for=&quot;custom-announcements&quot;&gt;Choose one PDF&lt;/label&gt;\n  &lt;input\n    id=&quot;custom-announcements&quot;\n    name=&quot;custom-announcements&quot;\n    type=&quot;file&quot;\n    accept=&quot;.pdf&quot;\n  /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone\n\t\tid=\"english-announcements-zone\"\n\t\treceived-message=\"Ready to upload {count}: {files}.\"\n\t\trejected-type-message=\"Not accepted: {files}. Choose a PDF.\"\n\t\trejected-multiple-message=\"Only the first PDF was added. Extra: {files}.\"\n\t>\n\t\t<label for=\"custom-announcements\">Choose one PDF</label>\n\t\t<input\n\t\t\tid=\"custom-announcements\"\n\t\t\tname=\"custom-announcements\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\".pdf\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"custom-announcements\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n\t<div class=\"selection-log\" data-drop-for=\"english-announcements-zone\">\n\t\t<p>Drop results (also includes rejected files):</p>\n\t\t<dl>\n\t\t\t<dt>Accepted</dt>\n\t\t\t<dd data-outcome=\"accepted\">None</dd>\n\t\t\t<dt>Wrong type</dt>\n\t\t\t<dd data-outcome=\"rejectedType\">None</dd>\n\t\t\t<dt>Too many files</dt>\n\t\t\t<dd data-outcome=\"rejectedMultiple\">None</dd>\n\t\t</dl>\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "french-drop-messages",
+			"title": "French text and messages",
+			"description": "<p>\n\tDrop more than one PDF to hear both the received and single-file rejection\n\tmessages.\n</p>\n",
+			"lang": "fr",
+			"dir": "ltr",
+			"labels": {
+				"code": "Code des instructions et messages en français",
+				"live": "Exemple interactif"
+			},
+			"live": {
+				"html": "french-drop-messages/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "french-drop-messages/example.html",
+					"language": "html",
+					"code": "<form-dropzone\n  drop-label=\"Déposez les fichiers ici\"\n  separator-label=\"ou\"\n  received-message=\"Fichier reçu : {files}.\"\n  rejected-type-message=\"Type refusé : {files}.\"\n  rejected-multiple-message=\"Un seul fichier est autorisé. Refusé : {files}.\"\n>\n  <label for=\"french-pdf\">Choisir un PDF</label>\n  <input id=\"french-pdf\" name=\"french-pdf\" type=\"file\" accept=\".pdf\" />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone\n  drop-label=&quot;Déposez les fichiers ici&quot;\n  separator-label=&quot;ou&quot;\n  received-message=&quot;Fichier reçu : {files}.&quot;\n  rejected-type-message=&quot;Type refusé : {files}.&quot;\n  rejected-multiple-message=&quot;Un seul fichier est autorisé. Refusé : {files}.&quot;\n&gt;</mark>\n  &lt;label for=&quot;french-pdf&quot;&gt;Choisir un PDF&lt;/label&gt;\n  &lt;input id=&quot;french-pdf&quot; name=&quot;french-pdf&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone\n\t\tdrop-label=\"Déposez les fichiers ici\"\n\t\tseparator-label=\"ou\"\n\t\treceived-message=\"Fichier reçu : {files}.\"\n\t\trejected-type-message=\"Type refusé : {files}.\"\n\t\trejected-multiple-message=\"Un seul fichier est autorisé. Refusé : {files}.\"\n\t>\n\t\t<label for=\"french-pdf\">Choisir un PDF</label>\n\t\t<input id=\"french-pdf\" name=\"french-pdf\" type=\"file\" accept=\".pdf\" />\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"french-pdf\">\n\t\t<strong>Sélection :</strong> Aucun fichier\n\t</div>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "shared-message-defaults",
+			"title": "Two instances, one configuration",
+			"description": "<p>\n\tChoose or drop one or several reports. The first zone uses the shared\n\tsingular/plural announcement; the second overrides just that message. Drop\n\toutcomes are announced, while native picker selections keep native feedback.\n\tClearing the form also clears previews and drop feedback.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Shared plural messages and an instance override",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "shared-message-defaults/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "shared-message-defaults/example.html",
+					"language": "html",
+					"code": "<script type=\"application/json\" data-form-dropzone-config=\"\">\n  {\n    \"received-message\": {\n      \"one\": \"Received one file: {files}.\",\n      \"other\": \"Received {count} files: {files}.\"\n    }\n  }\n</script>\n  <form-dropzone>\n    <label for=\"shared-reports\">Choose reports</label>\n    <input\n      id=\"shared-reports\"\n      name=\"reports\"\n      type=\"file\"\n      accept=\".pdf\"\n      multiple=\"\"\n    />\n  </form-dropzone>\n  <form-dropzone\n    preview-images=\"\"\n    received-message=\"Reference images: {files}.\"\n  >\n    <label for=\"shared-references\">Choose reference images</label>\n    <input\n      id=\"shared-references\"\n      name=\"references\"\n      type=\"file\"\n      accept=\"image/*\"\n      multiple=\"\"\n    />\n  </form-dropzone>",
+					"marked": "<mark>&lt;script type=&quot;application/json&quot; data-form-dropzone-config=&quot;&quot;&gt;</mark>\n<mark>  {</mark>\n<mark>    &quot;received-message&quot;: {</mark>\n<mark>      &quot;one&quot;: &quot;Received one file: {files}.&quot;,</mark>\n<mark>      &quot;other&quot;: &quot;Received {count} files: {files}.&quot;</mark>\n<mark>    }</mark>\n<mark>  }</mark>\n<mark>&lt;/script&gt;</mark>\n  <mark>&lt;form-dropzone&gt;</mark>\n    &lt;label for=&quot;shared-reports&quot;&gt;Choose reports&lt;/label&gt;\n    &lt;input\n      id=&quot;shared-reports&quot;\n      name=&quot;reports&quot;\n      type=&quot;file&quot;\n      accept=&quot;.pdf&quot;\n      multiple=&quot;&quot;\n    /&gt;\n  <mark>&lt;/form-dropzone&gt;</mark>\n  <mark>&lt;form-dropzone\n    preview-images=&quot;&quot;\n    received-message=&quot;Reference images: {files}.&quot;\n  &gt;</mark>\n    &lt;label for=&quot;shared-references&quot;&gt;Choose reference images&lt;/label&gt;\n    &lt;input\n      id=&quot;shared-references&quot;\n      name=&quot;references&quot;\n      type=&quot;file&quot;\n      accept=&quot;image/*&quot;\n      multiple=&quot;&quot;\n    /&gt;\n  <mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<script type=\"application/json\" data-form-dropzone-config=\"\">\n\t{\n\t\t\"received-message\": {\n\t\t\t\"one\": \"Received one file: {files}.\",\n\t\t\t\"other\": \"Received {count} files: {files}.\"\n\t\t}\n\t}\n</script>\n<form action=\"#\">\n\t<form-dropzone>\n\t\t<label for=\"shared-reports\">Choose reports</label>\n\t\t<input\n\t\t\tid=\"shared-reports\"\n\t\t\tname=\"reports\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\".pdf\"\n\t\t\tmultiple=\"\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"shared-reports\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n\t<form-dropzone\n\t\tpreview-images=\"\"\n\t\treceived-message=\"Reference images: {files}.\"\n\t>\n\t\t<label for=\"shared-references\">Choose reference images</label>\n\t\t<input\n\t\t\tid=\"shared-references\"\n\t\t\tname=\"references\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\"image/*\"\n\t\t\tmultiple=\"\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"shared-references\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n\t<button type=\"reset\">Clear both selections</button>\n</form>\n",
+			"styles": "",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "styled-picker-previews",
+			"title": "Left-aligned circular previews",
+			"description": "<p>\n\tThe picker button is purple, the content aligns to the start, and image\n\tpreviews are circular. During a file drag, the dashed border becomes solid.\n\tThe picker stays visible with or without enhancement.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Left-aligned circular previews code 7",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "styled-picker-previews/example.html",
+				"behavior": { "file": "selection.js", "export": "mount" },
+				"styles": ["styled-picker-previews/styles.css"]
+			},
+			"sources": [
+				{
+					"file": "styled-picker-previews/styles.css",
+					"language": "css",
+					"code": ".custom-dropzone {\n  display: block;\n  align-items: start;\n  background: Canvas;\n  color: CanvasText;\n  border: 3px dashed currentColor;\n  border-radius: 1rem;\n  min-block-size: 10rem;\n  text-align: start;\n}\n.custom-dropzone.form-dropzone--drag-active {\n  border-style: solid;\n}\n.custom-dropzone.form-dropzone--enhanced {\n  display: flex;\n}\n.custom-dropzone input[type='file'] {\n  background: transparent;\n  color: inherit;\n  border: 0;\n  padding: 0;\n}\n.custom-dropzone input[type='file']::file-selector-button {\n  background: #4f3ca7;\n  border: 1px solid currentColor;\n  border-radius: 0.5rem;\n  color: white;\n  cursor: pointer;\n  font: inherit;\n  margin-inline-end: 0.75rem;\n  padding: 0.65rem 1rem;\n}\n.custom-dropzone input[type='file']::file-selector-button:hover {\n  background: #392b7a;\n}\n.custom-dropzone .form-dropzone__previews {\n  grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));\n}\n.custom-dropzone .form-dropzone__preview-image {\n  border-radius: 50%;\n  max-block-size: 200px;\n  max-inline-size: 200px;\n}",
+					"marked": "<mark>.custom-dropzone {\n  display: block;\n  align-items: start;\n  background: Canvas;\n  color: CanvasText;\n  border: 3px dashed currentColor;\n  border-radius: 1rem;\n  min-block-size: 10rem;\n  text-align: start;\n}\n.custom-dropzone.form-dropzone--drag-active {\n  border-style: solid;\n}\n.custom-dropzone.form-dropzone--enhanced {\n  display: flex;\n}\n.custom-dropzone input[type='file'] {\n  background: transparent;\n  color: inherit;\n  border: 0;\n  padding: 0;\n}\n.custom-dropzone input[type='file']::file-selector-button {\n  background: #4f3ca7;\n  border: 1px solid currentColor;\n  border-radius: 0.5rem;\n  color: white;\n  cursor: pointer;\n  font: inherit;\n  margin-inline-end: 0.75rem;\n  padding: 0.65rem 1rem;\n}\n.custom-dropzone input[type='file']::file-selector-button:hover {\n  background: #392b7a;\n}\n.custom-dropzone .form-dropzone__previews {\n  grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));\n}\n.custom-dropzone .form-dropzone__preview-image {\n  border-radius: 50%;\n  max-block-size: 200px;\n  max-inline-size: 200px;\n}</mark>"
+				},
+				{
+					"file": "styled-picker-previews/example.html",
+					"language": "html",
+					"code": "<form-dropzone class=\"custom-dropzone\" preview-images=\"\">\n  <label for=\"styled-images\">Choose profile images</label>\n  <input\n    id=\"styled-images\"\n    name=\"styled-images\"\n    type=\"file\"\n    accept=\"image/*\"\n    multiple=\"\"\n  />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone class=&quot;custom-dropzone&quot; preview-images=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;styled-images&quot;&gt;Choose profile images&lt;/label&gt;\n  &lt;input\n    id=&quot;styled-images&quot;\n    name=&quot;styled-images&quot;\n    type=&quot;file&quot;\n    accept=&quot;image/*&quot;\n    multiple=&quot;&quot;\n  /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				}
+			],
+			"html": "<form action=\"#\">\n\t<form-dropzone class=\"custom-dropzone\" preview-images=\"\">\n\t\t<label for=\"styled-images\">Choose profile images</label>\n\t\t<input\n\t\t\tid=\"styled-images\"\n\t\t\tname=\"styled-images\"\n\t\t\ttype=\"file\"\n\t\t\taccept=\"image/*\"\n\t\t\tmultiple=\"\"\n\t\t/>\n\t</form-dropzone>\n\t<div class=\"selection-log\" data-log-for=\"styled-images\">\n\t\t<strong>Selected:</strong> No files\n\t</div>\n</form>\n",
+			"styles": ".custom-dropzone {\n\tdisplay: block;\n\talign-items: start;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n\tborder: 3px dashed currentColor;\n\tborder-radius: 1rem;\n\tmin-block-size: 10rem;\n\ttext-align: start;\n}\n.custom-dropzone.form-dropzone--drag-active {\n\tborder-style: solid;\n}\n.custom-dropzone.form-dropzone--enhanced {\n\tdisplay: flex;\n}\n.custom-dropzone input[type='file'] {\n\tbackground: transparent;\n\tcolor: inherit;\n\tborder: 0;\n\tpadding: 0;\n}\n.custom-dropzone input[type='file']::file-selector-button {\n\tbackground: #4f3ca7;\n\tborder: 1px solid currentColor;\n\tborder-radius: 0.5rem;\n\tcolor: white;\n\tcursor: pointer;\n\tfont: inherit;\n\tmargin-inline-end: 0.75rem;\n\tpadding: 0.65rem 1rem;\n}\n.custom-dropzone input[type='file']::file-selector-button:hover {\n\tbackground: #392b7a;\n}\n.custom-dropzone .form-dropzone__previews {\n\tgrid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));\n}\n.custom-dropzone .form-dropzone__preview-image {\n\tborder-radius: 50%;\n\tmax-block-size: 200px;\n\tmax-inline-size: 200px;\n}\n",
+			"behavior": "const initialText = new WeakMap();\n\nexport function mount(root) {\n\tconst listeners = [];\n\tconst timers = new Set();\n\tlet disposed = false;\n\tconst listen = (target, type, listener, options) => {\n\t\tif (!target) return;\n\t\ttarget.addEventListener(type, listener, options);\n\t\tlisteners.push(() =>\n\t\t\ttarget.removeEventListener(type, listener, options),\n\t\t);\n\t};\n\tconst defer = (callback) => {\n\t\tconst timer = setTimeout(() => {\n\t\t\ttimers.delete(timer);\n\t\t\tif (!disposed) callback();\n\t\t}, 0);\n\t\ttimers.add(timer);\n\t};\n\tconst find = (id) =>\n\t\t[...root.querySelectorAll('[id]')].find((node) => node.id === id);\n\tconst emptyText = (node, text) => {\n\t\tif (!initialText.has(node)) initialText.set(node, text);\n\t\treturn initialText.get(node);\n\t};\n\n\tfor (const form of root.querySelectorAll('form')) {\n\t\tlisten(form, 'submit', (event) => event.preventDefault());\n\t}\n\tfor (const log of root.querySelectorAll('[data-log-for]')) {\n\t\tconst input = find(log.dataset.logFor);\n\t\tconst label = log.querySelector('strong');\n\t\tif (!input || !label) continue;\n\t\tconst emptyMessage = emptyText(\n\t\t\tlog,\n\t\t\tlabel.nextSibling.textContent.trim(),\n\t\t);\n\t\tconst update = () => {\n\t\t\tconst names = Array.from(input.files, (file) => file.name);\n\t\t\tlog.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);\n\t\t};\n\t\tlisten(input, 'change', update);\n\t\tupdate();\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tdefer(() => {\n\t\t\t\tif (!event.defaultPrevented && input.form === form) update();\n\t\t\t});\n\t\t});\n\t}\n\tfor (const log of root.querySelectorAll('[data-drop-for]')) {\n\t\tconst dropzone = find(log.dataset.dropFor);\n\t\tif (!dropzone) continue;\n\t\tconst results = [...log.querySelectorAll('[data-outcome]')];\n\t\tconst emptyMessages = results.map((result) =>\n\t\t\temptyText(result, result.textContent),\n\t\t);\n\t\tlet dropGeneration = 0;\n\t\tlet outcomeGeneration = 0;\n\t\tlisten(\n\t\t\tdropzone,\n\t\t\t'drop',\n\t\t\t() => {\n\t\t\t\tdropGeneration += 1;\n\t\t\t},\n\t\t\ttrue,\n\t\t);\n\t\tlisten(dropzone, 'form-dropzone:drop', ({ detail }) => {\n\t\t\toutcomeGeneration = dropGeneration;\n\t\t\tfor (const [index, result] of results.entries()) {\n\t\t\t\tresult.textContent =\n\t\t\t\t\tdetail[result.dataset.outcome]\n\t\t\t\t\t\t.map((file) => file.name)\n\t\t\t\t\t\t.join(', ') || emptyMessages[index];\n\t\t\t}\n\t\t});\n\t\tconst input = dropzone.querySelector('input');\n\t\tconst form = input.form;\n\t\tlisten(form, 'reset', (event) => {\n\t\t\tconst generation = dropGeneration;\n\t\t\tdefer(() => {\n\t\t\t\tif (\n\t\t\t\t\t!event.defaultPrevented &&\n\t\t\t\t\tinput.form === form &&\n\t\t\t\t\toutcomeGeneration <= generation\n\t\t\t\t) {\n\t\t\t\t\tresults.forEach((result, index) => {\n\t\t\t\t\t\tresult.textContent = emptyMessages[index];\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t});\n\t\t});\n\t}\n\treturn () => {\n\t\tdisposed = true;\n\t\tfor (const remove of listeners) remove();\n\t\tfor (const timer of timers) clearTimeout(timer);\n\t\ttimers.clear();\n\t};\n}\n",
+			"behaviorPath": "../examples/./selection.js"
+		},
+		{
+			"id": "esm-image-previews",
+			"title": "Image selection and previews",
+			"description": "<p>\n\tThe class-only import does not register the element. After registration,\n\tdrag images onto the zone or use the native picker. The dashed border\n\tbecomes solid during a file drag. Without JavaScript, the required APIs, or\n\ta successful CDN load, the labeled native picker remains usable, without\n\tdrag enhancement or previews.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Image selection and previews code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "esm-image-previews/example.html" },
+			"sources": [
+				{
+					"file": "esm-image-previews/example.html",
+					"language": "html",
+					"code": "<form-dropzone preview-images=\"\">\n  <label for=\"esm-images\">Choose images</label>\n  <input\n    id=\"esm-images\"\n    name=\"images\"\n    type=\"file\"\n    accept=\"image/*\"\n    multiple=\"\"\n  />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone preview-images=&quot;&quot;&gt;</mark>\n  &lt;label for=&quot;esm-images&quot;&gt;Choose images&lt;/label&gt;\n  &lt;input\n    id=&quot;esm-images&quot;\n    name=&quot;images&quot;\n    type=&quot;file&quot;\n    accept=&quot;image/*&quot;\n    multiple=&quot;&quot;\n  /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				},
+				{
+					"file": "esm/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n&lt;/script&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<form-dropzone preview-images=\"\">\n\t<label for=\"esm-images\">Choose images</label>\n\t<input\n\t\tid=\"esm-images\"\n\t\tname=\"images\"\n\t\ttype=\"file\"\n\t\taccept=\"image/*\"\n\t\tmultiple=\"\"\n\t/>\n</form-dropzone>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "unpkg-pdf-picker",
+			"title": "One PDF attachment",
+			"description": "<p>\n\tImporting <code>define.js</code> automatically attempts registration;\n\tcalling its helper again is safe. Drop a PDF or use the native picker. Other\n\tdropped types and excess files are named in the status announcement; choose\n\tanother file to recover. If JavaScript, the required APIs, or the CDN load\n\tis unavailable, the labeled native picker remains.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "One PDF attachment code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "unpkg-pdf-picker/example.html" },
+			"sources": [
+				{
+					"file": "unpkg-pdf-picker/example.html",
+					"language": "html",
+					"code": "<form-dropzone>\n  <label for=\"unpkg-document\">Choose a PDF</label>\n  <input id=\"unpkg-document\" name=\"document\" type=\"file\" accept=\".pdf\" />\n</form-dropzone>",
+					"marked": "<mark>&lt;form-dropzone&gt;</mark>\n  &lt;label for=&quot;unpkg-document&quot;&gt;Choose a PDF&lt;/label&gt;\n  &lt;input id=&quot;unpkg-document&quot; name=&quot;document&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; /&gt;\n<mark>&lt;/form-dropzone&gt;</mark>"
+				},
+				{
+					"file": "unpkg/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { defineFormDropzone } from 'https://unpkg.com/@aarongustafson/form-dropzone@latest/define.js?module';\n\n  defineFormDropzone();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { defineFormDropzone } from 'https://unpkg.com/@aarongustafson/form-dropzone@latest/define.js?module';\n\n  defineFormDropzone();\n&lt;/script&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<form-dropzone>\n\t<label for=\"unpkg-document\">Choose a PDF</label>\n\t<input id=\"unpkg-document\" name=\"document\" type=\"file\" accept=\".pdf\" />\n</form-dropzone>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		}
+	]
+}

@@ -1,0 +1,30 @@
+<form action="#">
+	<form-dropzone
+		id="english-announcements-zone"
+		received-message="Ready to upload {count}: {files}."
+		rejected-type-message="Not accepted: {files}. Choose a PDF."
+		rejected-multiple-message="Only the first PDF was added. Extra: {files}."
+	>
+		<label for="custom-announcements">Choose one PDF</label>
+		<input
+			id="custom-announcements"
+			name="custom-announcements"
+			type="file"
+			accept=".pdf"
+		/>
+	</form-dropzone>
+	<div class="selection-log" data-log-for="custom-announcements">
+		<strong>Selected:</strong> No files
+	</div>
+	<div class="selection-log" data-drop-for="english-announcements-zone">
+		<p>Drop results (also includes rejected files):</p>
+		<dl>
+			<dt>Accepted</dt>
+			<dd data-outcome="accepted">None</dd>
+			<dt>Wrong type</dt>
+			<dd data-outcome="rejectedType">None</dd>
+			<dt>Too many files</dt>
+			<dd data-outcome="rejectedMultiple">None</dd>
+		</dl>
+	</div>
+</form>

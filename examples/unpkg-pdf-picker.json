@@ -1,0 +1,18 @@
+{
+	"id": "unpkg-pdf-picker",
+	"title": "One PDF attachment",
+	"description": "unpkg-pdf-picker/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "One PDF attachment code 1", "live": "Live example" },
+	"live": { "html": "unpkg-pdf-picker/example.html" },
+	"sources": [
+		{
+			"file": "unpkg-pdf-picker/example.html",
+			"language": "html",
+			"include": ["L1-L4"]
+		},
+		{ "file": "unpkg/registration.html", "language": "html" }
+	],
+	"storybook": false
+}
