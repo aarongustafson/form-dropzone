@@ -41,6 +41,7 @@ export function mount(root) {
 			log.replaceChildren(label, ` ${names.join(', ') || emptyMessage}`);
 		};
 		listen(input, 'change', update);
+		update();
 		const form = input.form;
 		listen(form, 'reset', (event) => {
 			defer(() => {

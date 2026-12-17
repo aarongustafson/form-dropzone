@@ -120,19 +120,26 @@ it('mounts logs only inside the supplied root and disposes pending reset work an
 		document.body.append(root);
 	}
 	const [first, second] = roots;
-	const cleanup = mount(first);
 	const input = first.querySelector('input');
 	Object.defineProperty(input, 'files', {
 		configurable: true,
 		value: [{ name: '<img src=x onerror=alert(1)>.pdf' }],
 	});
-	input.dispatchEvent(new Event('change'));
+	const cleanup = mount(first);
 	expect(first.querySelector('[data-log-for]').textContent).toContain(
 		'<img src=x',
 	);
 	expect(first.querySelector('[data-log-for] img')).toBeNull();
 	expect(second.querySelector('[data-log-for]').textContent).toContain(
 		'No files',
+	);
+	Object.defineProperty(input, 'files', {
+		configurable: true,
+		value: [{ name: 'later.pdf' }],
+	});
+	input.dispatchEvent(new Event('change'));
+	expect(first.querySelector('[data-log-for]').textContent).toContain(
+		'later.pdf',
 	);
 	const log = first.querySelector('[data-log-for]');
 	const before = log.textContent;
@@ -143,7 +150,6 @@ it('mounts logs only inside the supplied root and disposes pending reset work an
 	input.dispatchEvent(new Event('change'));
 	expect(log.textContent).toBe(before);
 	const dispose = mount(first);
-	input.dispatchEvent(new Event('change'));
 	expect(log.textContent).toContain('No files');
 	dispose();
 });

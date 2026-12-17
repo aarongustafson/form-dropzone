@@ -19,7 +19,9 @@ CDN-loading page, not another registration in the adapter’s document. This
 migration does not enroll the component in Storybook.
 
 `selection.js` exports `mount(root)`, returning cleanup for its listeners and
-deferred reset work. Adapters import that module, never catalog source strings,
+deferred reset work. Mounting reads the current native selection, including files
+chosen before the behavior module loads. Adapters import that module, never
+catalog source strings,
 and dispose it before remounting. The npm package exports the catalog and this
 behavior module; it does not publish authoring inputs or the demo shell.
 

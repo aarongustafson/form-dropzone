@@ -80,6 +80,48 @@ for (const name of ['index', 'esm', 'unpkg']) {
 	});
 }
 
+test('preserves a file selected before the behavior module arrives and initializes its log', async ({
+	page,
+}) => {
+	let release;
+	let requested;
+	const gate = new Promise((resolve) => {
+		release = resolve;
+	});
+	const blocked = new Promise((resolve) => {
+		requested = resolve;
+	});
+	await page.route('https://cdn.jsdelivr.net/**', (route) => route.abort());
+	await page.route('**/_site/examples/selection.js', async (route) => {
+		requested();
+		await gate;
+		await route.continue();
+	});
+	try {
+		await page.goto('/_site/demo/index.html', { waitUntil: 'commit' });
+		await blocked;
+		const picker = page.locator('#basic-file');
+		const original = await picker.elementHandle();
+		await picker.setInputFiles({
+			name: 'before-mount.pdf',
+			mimeType: 'application/pdf',
+			buffer: Buffer.from('synthetic report'),
+		});
+		const log = page.locator('[data-log-for="basic-file"]');
+		await expect(log).toContainText('No files');
+		release();
+		await expect(log).toContainText('before-mount.pdf');
+		expect(
+			await picker.evaluate((input, saved) => input === saved, original),
+		).toBe(true);
+		expect(await picker.evaluate((input) => input.files[0].name)).toBe(
+			'before-mount.pdf',
+		);
+	} finally {
+		release();
+	}
+});
+
 test('staged markup keeps every native picker and French labels without JavaScript', async ({
 	browser,
 }) => {
