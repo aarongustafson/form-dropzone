@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/form-dropzone",
 		"tagName": "form-dropzone",
 		"registrationExport": "./define.js",
-		"version": "1.1.1"
+		"version": "1.1.2"
 	},
 	"styles": ".selection-log {\n\tbackground: Field;\n\tborder-inline-start: 4px solid FieldText;\n\tborder-radius: 4px;\n\tcolor: FieldText;\n\tmargin-block-start: 1rem;\n\tpadding: 0.75rem;\n}\n",
 	"publicFiles": [
@@ -260,8 +260,8 @@
 				{
 					"file": "esm/registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.2/form-dropzone.js?bundle&target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.2/form-dropzone.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('form-dropzone')) {\n    customElements.define('form-dropzone', FormDropzoneElement);\n  }\n&lt;/script&gt;</mark>"
 				}
 			],
 			"storybook": false,
