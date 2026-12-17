@@ -16,7 +16,8 @@
 		{
 			"file": "shared-message-defaults/example.html",
 			"language": "html",
-			"include": ["L1-L8", "L10-L19", "L23-L35"]
+			"include": ["L1-L8", "L10-L19", "L23-L35"],
+			"highlight": ["L1-L8"]
 		}
 	],
 	"storybook": false

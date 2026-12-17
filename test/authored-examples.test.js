@@ -55,6 +55,30 @@ it('compiles every existing example from native sources with deliberate adapter 
 			}
 		}
 	}
+	for (const [id, emphasized] of [
+		['mixed-file-drop', ['accept=".pdf,text/plain,image/*"', 'multiple']],
+		[
+			'shared-message-defaults',
+			[
+				'data-form-dropzone-config',
+				'"received-message"',
+				'"one"',
+				'"other"',
+			],
+		],
+		['wrapping-label', ['<label>', '</label>']],
+	]) {
+		const example = catalog.examples.find((entry) => entry.id === id);
+		const code = document.createElement('div');
+		code.innerHTML = example.sources.find(
+			(source) => source.language === 'html',
+		).marked;
+		const marks = [...code.querySelectorAll('mark')]
+			.map((mark) => mark.textContent)
+			.join('\n');
+		for (const configuration of emphasized)
+			expect(marks).toContain(configuration);
+	}
 	const excluded = catalog.examples.filter(
 		(example) => example.storybook === false,
 	);

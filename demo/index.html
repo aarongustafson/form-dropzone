@@ -169,10 +169,10 @@
 									aria-label="Input nested in its label code 6"
 									data-language="html"
 								><code><mark>&lt;form-dropzone&gt;</mark>
-  &lt;label&gt;
+<mark>  &lt;label&gt;</mark>
     Choose a spreadsheet
     &lt;input name=&quot;spreadsheet&quot; type=&quot;file&quot; accept=&quot;.csv,.xlsx&quot; /&gt;
-  &lt;/label&gt;
+<mark>  &lt;/label&gt;</mark>
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -230,8 +230,8 @@
     id=&quot;mixed-files&quot;
     name=&quot;mixed-files&quot;
     type=&quot;file&quot;
-    accept=&quot;.pdf,text/plain,image/*&quot;
-    multiple=&quot;&quot;
+<mark>    accept=&quot;.pdf,text/plain,image/*&quot;</mark>
+<mark>    multiple=&quot;&quot;</mark>
   /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
@@ -541,14 +541,14 @@
 									tabindex="0"
 									aria-label="Shared plural messages and an instance override"
 									data-language="html"
-								><code>&lt;script type=&quot;application/json&quot; data-form-dropzone-config=&quot;&quot;&gt;
-  {
-    &quot;received-message&quot;: {
-      &quot;one&quot;: &quot;Received one file: {files}.&quot;,
-      &quot;other&quot;: &quot;Received {count} files: {files}.&quot;
-    }
-  }
-&lt;/script&gt;
+								><code><mark>&lt;script type=&quot;application/json&quot; data-form-dropzone-config=&quot;&quot;&gt;</mark>
+<mark>  {</mark>
+<mark>    &quot;received-message&quot;: {</mark>
+<mark>      &quot;one&quot;: &quot;Received one file: {files}.&quot;,</mark>
+<mark>      &quot;other&quot;: &quot;Received {count} files: {files}.&quot;</mark>
+<mark>    }</mark>
+<mark>  }</mark>
+<mark>&lt;/script&gt;</mark>
   <mark>&lt;form-dropzone&gt;</mark>
     &lt;label for=&quot;shared-reports&quot;&gt;Choose reports&lt;/label&gt;
     &lt;input

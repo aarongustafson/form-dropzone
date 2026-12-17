@@ -16,7 +16,8 @@
 		{
 			"file": "wrapping-label/example.html",
 			"language": "html",
-			"include": ["L2-L7"]
+			"include": ["L2-L7"],
+			"highlight": ["L3", "L6"]
 		}
 	]
 }

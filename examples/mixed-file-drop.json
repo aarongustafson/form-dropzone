@@ -13,7 +13,8 @@
 		{
 			"file": "mixed-file-drop/example.html",
 			"language": "html",
-			"include": ["L2-L11"]
+			"include": ["L2-L11"],
+			"highlight": ["L8-L9"]
 		}
 	]
 }
