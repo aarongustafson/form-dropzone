@@ -1,0 +1,92 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/form-dropzone",
+	"component": {
+		"package": "@aarongustafson/form-dropzone",
+		"tagName": "form-dropzone",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"form-dropzone.js",
+		"custom-elements.json"
+	],
+	"styles": ["styles.css"],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<form-dropzone> Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "index-introduction.html",
+			"registration": "register-local.html",
+			"notice": "notice.html",
+			"sections": [
+				{
+					"id": "basic-picker",
+					"title": "Basic picker and label alternatives",
+					"description": "sections/basic-picker.html",
+					"examples": [
+						"single-file-picker.json",
+						"wrapping-label.json"
+					]
+				},
+				{
+					"id": "accepted-file-types",
+					"title": "Multiple files and accept",
+					"description": "sections/accepted-file-types.html",
+					"examples": ["mixed-file-drop.json"]
+				},
+				{
+					"id": "image-previews",
+					"title": "Image previews",
+					"description": "sections/image-previews.html",
+					"examples": ["image-preview-grid.json"]
+				},
+				{
+					"id": "custom-messages",
+					"title": "Localization and custom announcements",
+					"description": "sections/custom-messages.html",
+					"examples": [
+						"english-drop-messages.json",
+						"french-drop-messages.json"
+					]
+				},
+				{
+					"id": "shared-messages",
+					"title": "Share complete messages across pickers",
+					"description": "sections/shared-messages.html",
+					"examples": ["shared-message-defaults.json"]
+				},
+				{
+					"id": "custom-styling",
+					"title": "Style the picker and previews",
+					"description": "sections/custom-styling.html",
+					"examples": ["styled-picker-previews.json"]
+				},
+				{
+					"id": "api-reference",
+					"title": "API reference",
+					"description": "sections/api-reference.html",
+					"examples": []
+				}
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "form-dropzone via esm.sh",
+			"eyebrow": "Web component / esm",
+			"introduction": "esm-introduction.html",
+			"registration": "esm/registration.html",
+			"sections": [{ "example": "esm-image-previews.json" }]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "form-dropzone via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "unpkg-introduction.html",
+			"registration": "unpkg/registration.html",
+			"sections": [{ "example": "unpkg-pdf-picker.json" }]
+		}
+	]
+}

@@ -295,6 +295,15 @@ The drop-zone layout and interaction were inspired by Nikita Hlopov's article, [
 
 ## Development
 
+Edit demo markup, prose, styles, and root-scoped behavior in
+[`examples/`](./examples/README.md), then run `npm run examples:build` and commit
+the generated files. `npm run examples:check` detects stale output, and
+`npm run pages:build` stages the explicit public site in ignored `_site/`.
+The package exports `./examples/catalog.json` separately from its API manifest
+and `./examples/selection.js` for adapters that mount and dispose example behavior.
+The [authoring guide](./examples/README.md) explains the CDN and page-wide
+configuration exclusions.
+
 Browser CI uses the official Playwright image rather than downloading browser
 engines and system packages on each run. Keep its version in
 `.github/workflows/ci.yml` aligned with the locked Playwright packages;

@@ -1,0 +1,19 @@
+{
+	"id": "single-file-picker",
+	"title": "Associate the label with for",
+	"description": "single-file-picker/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": { "code": "Any file type code 1", "live": "Live example" },
+	"live": {
+		"html": "single-file-picker/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "single-file-picker/example.html",
+			"language": "html",
+			"include": ["L2-L5"]
+		}
+	]
+}

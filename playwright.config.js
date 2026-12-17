@@ -10,7 +10,7 @@ export default defineConfig({
 		{ name: 'webkit', use: { ...devices['Desktop Safari'] } },
 	],
 	webServer: {
-		command: 'node scripts/serve.js',
+		command: 'npm run pages:build && node scripts/serve.js',
 		url: 'http://127.0.0.1:4178/demo/index.html',
 		reuseExistingServer: false,
 	},

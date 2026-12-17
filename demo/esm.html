@@ -1,21 +1,25 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>form-dropzone via esm.sh</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-demo-page="full" data-syntax-theme="github">
+	<body
+		data-demo-example="main"
+		data-demo-page="full"
+		data-syntax-theme="github"
+	>
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / esm</p>
 			<h1>&lt;form-dropzone&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Import the class and register it explicitly. See the
 				<a href="../">README</a> for the full API.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-dropzone/blob/main/README.md"
@@ -58,6 +62,7 @@
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
 		</header>
+
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
@@ -79,6 +84,7 @@
 					load, the labeled native picker remains usable, without drag
 					enhancement or previews.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -89,36 +95,38 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Image selection and previews code 1"
 								tabindex="0"
-							><code><mark>&lt;form-dropzone preview-images&gt;</mark>
-  &lt;label for="esm-images"&gt;Choose images&lt;/label&gt;
+								aria-label="Image selection and previews code 1"
+								data-language="html"
+							><code><mark>&lt;form-dropzone preview-images=&quot;&quot;&gt;</mark>
+  &lt;label for=&quot;esm-images&quot;&gt;Choose images&lt;/label&gt;
   &lt;input
-    id="esm-images"
-    name="images"
-    type="file"
-    accept="image/*"
-    multiple /&gt;
+    id=&quot;esm-images&quot;
+    name=&quot;images&quot;
+    type=&quot;file&quot;
+    accept=&quot;image/*&quot;
+    multiple=&quot;&quot;
+  /&gt;
 <mark>&lt;/form-dropzone&gt;</mark>
 
-&lt;script type="module"&gt;
-  <mark>import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&amp;target=es2022';</mark>
+<mark>&lt;script type=&quot;module&quot;&gt;
+  import { FormDropzoneElement } from 'https://esm.sh/@aarongustafson/form-dropzone@1.1.1/form-dropzone.js?bundle&amp;target=es2022';
 
-  <mark>if (!customElements.get('form-dropzone')) {
+  if (!customElements.get('form-dropzone')) {
     customElements.define('form-dropzone', FormDropzoneElement);
-  }</mark>
-&lt;/script&gt;</code></pre>
+  }
+&lt;/script&gt;</mark></code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
-							<form-dropzone preview-images>
+							<form-dropzone preview-images="">
 								<label for="esm-images">Choose images</label>
 								<input
 									id="esm-images"
 									name="images"
 									type="file"
 									accept="image/*"
-									multiple
+									multiple=""
 								/>
 							</form-dropzone>
 						</div>
@@ -126,10 +134,15 @@
 				</div>
 			</section>
 		</main>
+
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
+				Inspired by
+				<a href="https://nikitahl.com/custom-styled-input-type-file"
+					>“Custom styled input type file” by Nikita Hlopov</a
+				>.
 			</p>
 		</footer>
 
@@ -140,6 +153,7 @@
 				customElements.define('form-dropzone', FormDropzoneElement);
 			}
 		</script>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

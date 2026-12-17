@@ -1,0 +1,40 @@
+<script type="application/json" data-form-dropzone-config="">
+	{
+		"received-message": {
+			"one": "Received one file: {files}.",
+			"other": "Received {count} files: {files}."
+		}
+	}
+</script>
+<form action="#">
+	<form-dropzone>
+		<label for="shared-reports">Choose reports</label>
+		<input
+			id="shared-reports"
+			name="reports"
+			type="file"
+			accept=".pdf"
+			multiple=""
+		/>
+	</form-dropzone>
+	<div class="selection-log" data-log-for="shared-reports">
+		<strong>Selected:</strong> No files
+	</div>
+	<form-dropzone
+		preview-images=""
+		received-message="Reference images: {files}."
+	>
+		<label for="shared-references">Choose reference images</label>
+		<input
+			id="shared-references"
+			name="references"
+			type="file"
+			accept="image/*"
+			multiple=""
+		/>
+	</form-dropzone>
+	<div class="selection-log" data-log-for="shared-references">
+		<strong>Selected:</strong> No files
+	</div>
+	<button type="reset">Clear both selections</button>
+</form>

@@ -16,12 +16,12 @@
 		<header>
 			<p class="eyebrow">Web component / Examples</p>
 			<h1>&lt;form-dropzone&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Add file drag-and-drop, drop-result announcements, and optional
 				image previews to a labeled native picker. See the
 				<a href="../">README</a>
 				for installation and API documentation.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/form-dropzone/blob/main/README.md"
@@ -75,7 +75,6 @@
 				role="status"
 				hidden
 			></p>
-
 			<aside class="note" aria-labelledby="usage-note-title">
 				<p>
 					<strong id="usage-note-title">Using these examples</strong>
@@ -91,20 +90,21 @@
 					individual examples can override them.
 				</p>
 			</aside>
+
 			<section id="basic-picker">
 				<h2>Basic picker and label alternatives</h2>
 				<p>
 					The only required content is one file input and its
 					associated label.
 				</p>
-
-				<div class="demo-section" id="single-file-picker">
-					<h3>Associate the label with <code>for</code></h3>
+				<section class="demo-section" id="single-file-picker">
+					<h3>Associate the label with for</h3>
 					<p>
 						Without <code>accept</code> or <code>multiple</code>,
 						the first dropped file is selected and any additional
 						files are rejected with an accessible announcement.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -115,14 +115,12 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Any file type code 1"
 									tabindex="0"
+									aria-label="Any file type code 1"
+									data-language="html"
 								><code><mark>&lt;form-dropzone&gt;</mark>
-  &lt;label for="basic-file"&gt;Choose a file&lt;/label&gt;
-  &lt;input
-    id="basic-file"
-    name="basic-file"
-    type="file" /&gt;
+  &lt;label for=&quot;basic-file&quot;&gt;Choose a file&lt;/label&gt;
+  &lt;input id=&quot;basic-file&quot; name=&quot;basic-file&quot; type=&quot;file&quot; /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -148,14 +146,15 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="wrapping-label">
+				</section>
+				<section class="demo-section" id="wrapping-label">
 					<h3>Wrap the input in its label</h3>
 					<p>
 						The label can also contain the file input. Both patterns
 						keep the native picker usable before registration or
 						when drag-and-drop is unavailable.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -166,16 +165,14 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Input nested in its label code 6"
 									tabindex="0"
+									aria-label="Input nested in its label code 6"
+									data-language="html"
 								><code><mark>&lt;form-dropzone&gt;</mark>
-  <mark>&lt;label&gt;</mark>
+  &lt;label&gt;
     Choose a spreadsheet
-    &lt;input
-      name="spreadsheet"
-      type="file"
-      accept=".csv,.xlsx" /&gt;
-  <mark>&lt;/label&gt;</mark>
+    &lt;input name=&quot;spreadsheet&quot; type=&quot;file&quot; accept=&quot;.csv,.xlsx&quot; /&gt;
+  &lt;/label&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -195,18 +192,16 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
 			<section id="accepted-file-types">
-				<h2>Multiple files and <code>accept</code></h2>
+				<h2>Multiple files and accept</h2>
 				<p>
 					Set <code>accept</code> on the input to limit dropped file
 					types. Add <code>multiple</code> to allow more than one
 					file.
 				</p>
-
-				<div class="demo-section" id="mixed-file-drop">
+				<section class="demo-section" id="mixed-file-drop">
 					<h3>Mixed accept syntax</h3>
 					<p>
 						This input accepts PDF filenames, plain text MIME types,
@@ -215,6 +210,7 @@
 						file is rejected and named in the announcement. A drop
 						with no accepted files leaves the selection unchanged.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -225,16 +221,18 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Mixed accept syntax code 2"
 									tabindex="0"
+									aria-label="Mixed accept syntax code 2"
+									data-language="html"
 								><code><mark>&lt;form-dropzone&gt;</mark>
-  &lt;label for="mixed-files"&gt;Choose documents or images&lt;/label&gt;
+  &lt;label for=&quot;mixed-files&quot;&gt;Choose documents or images&lt;/label&gt;
   &lt;input
-    id="mixed-files"
-    name="mixed-files"
-    type="file"
-    <mark>accept=".pdf,text/plain,image/*"
-    multiple</mark> /&gt;
+    id=&quot;mixed-files&quot;
+    name=&quot;mixed-files&quot;
+    type=&quot;file&quot;
+    accept=&quot;.pdf,text/plain,image/*&quot;
+    multiple=&quot;&quot;
+  /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -249,7 +247,7 @@
 											name="mixed-files"
 											type="file"
 											accept=".pdf,text/plain,image/*"
-											multiple
+											multiple=""
 										/>
 									</form-dropzone>
 									<div
@@ -262,17 +260,15 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
 			<section id="image-previews">
 				<h2>Image previews</h2>
 				<p>
 					Add <code>preview-images</code> to show image selections
 					from the picker or a drop, with filenames below the images.
 				</p>
-
-				<div class="demo-section" id="image-preview-grid">
+				<section class="demo-section" id="image-preview-grid">
 					<h3>Multiple image preview grid</h3>
 					<p>
 						Select several images to see a grid of cropped previews.
@@ -280,6 +276,7 @@
 						can remain selected when allowed by the input, but only
 						image MIME types get previews.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -290,22 +287,24 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Multiple image preview grid code 3"
 									tabindex="0"
-								><code><mark>&lt;form-dropzone preview-images&gt;</mark>
-  &lt;label for="preview-images"&gt;Choose images&lt;/label&gt;
+									aria-label="Multiple image preview grid code 3"
+									data-language="html"
+								><code><mark>&lt;form-dropzone preview-images=&quot;&quot;&gt;</mark>
+  &lt;label for=&quot;preview-images&quot;&gt;Choose images&lt;/label&gt;
   &lt;input
-    id="preview-images"
-    name="preview-images"
-    type="file"
-    accept="image/*"
-    multiple /&gt;
+    id=&quot;preview-images&quot;
+    name=&quot;preview-images&quot;
+    type=&quot;file&quot;
+    accept=&quot;image/*&quot;
+    multiple=&quot;&quot;
+  /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<form action="#">
-									<form-dropzone preview-images>
+									<form-dropzone preview-images="">
 										<label for="preview-images"
 											>Choose images</label
 										>
@@ -314,7 +313,7 @@
 											name="preview-images"
 											type="file"
 											accept="image/*"
-											multiple
+											multiple=""
 										/>
 									</form-dropzone>
 									<div
@@ -327,9 +326,8 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
 			<section id="custom-messages">
 				<h2>Localization and custom announcements</h2>
 				<p>
@@ -340,8 +338,7 @@
 					<a href="../#attributes">attribute reference</a>
 					for defaults and JavaScript properties.
 				</p>
-
-				<div class="demo-section" id="english-drop-messages">
+				<section class="demo-section" id="english-drop-messages">
 					<h3>Custom English announcements</h3>
 					<p>
 						Drop multiple PDFs plus a non-PDF file to produce
@@ -351,6 +348,7 @@
 						files and both rejection categories without watching the
 						live region.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -361,19 +359,22 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Custom English announcements code 4"
 									tabindex="0"
+									aria-label="Custom English announcements code 4"
+									data-language="html"
 								><code><mark>&lt;form-dropzone
-  id="english-announcements-zone"
-  received-message="Ready to upload {count}: {files}."
-  rejected-type-message="Not accepted: {files}. Choose a PDF."
-  rejected-multiple-message="Only the first PDF was added. Extra: {files}."&gt;</mark>
-  &lt;label for="custom-announcements"&gt;Choose one PDF&lt;/label&gt;
+  id=&quot;english-announcements-zone&quot;
+  received-message=&quot;Ready to upload {count}: {files}.&quot;
+  rejected-type-message=&quot;Not accepted: {files}. Choose a PDF.&quot;
+  rejected-multiple-message=&quot;Only the first PDF was added. Extra: {files}.&quot;
+&gt;</mark>
+  &lt;label for=&quot;custom-announcements&quot;&gt;Choose one PDF&lt;/label&gt;
   &lt;input
-    id="custom-announcements"
-    name="custom-announcements"
-    type="file"
-    accept=".pdf" /&gt;
+    id=&quot;custom-announcements&quot;
+    name=&quot;custom-announcements&quot;
+    type=&quot;file&quot;
+    accept=&quot;.pdf&quot;
+  /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -428,14 +429,14 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="french-drop-messages">
+				</section>
+				<section class="demo-section" id="french-drop-messages">
 					<h3>French text and messages</h3>
 					<p>
 						Drop more than one PDF to hear both the received and
 						single-file rejection messages.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -446,29 +447,26 @@
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
 									aria-label="Code des instructions et messages en français"
 									lang="fr"
 									data-language="html"
-									tabindex="0"
 								><code><mark>&lt;form-dropzone
-  drop-label="Déposez les fichiers ici"
-  separator-label="ou"
-  received-message="Fichier reçu : {files}."
-  rejected-type-message="Type refusé : {files}."
-  rejected-multiple-message="Un seul fichier est autorisé. Refusé : {files}."&gt;</mark>
-  &lt;label for="french-pdf"&gt;Choisir un PDF&lt;/label&gt;
-  &lt;input
-    id="french-pdf"
-    name="french-pdf"
-    type="file"
-    accept=".pdf" /&gt;
+  drop-label=&quot;Déposez les fichiers ici&quot;
+  separator-label=&quot;ou&quot;
+  received-message=&quot;Fichier reçu : {files}.&quot;
+  rejected-type-message=&quot;Type refusé : {files}.&quot;
+  rejected-multiple-message=&quot;Un seul fichier est autorisé. Refusé : {files}.&quot;
+&gt;</mark>
+  &lt;label for=&quot;french-pdf&quot;&gt;Choisir un PDF&lt;/label&gt;
+  &lt;input id=&quot;french-pdf&quot; name=&quot;french-pdf&quot; type=&quot;file&quot; accept=&quot;.pdf&quot; /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
-								lang="fr"
 								data-demo-label="Exemple interactif"
+								lang="fr"
 							>
 								<form action="#">
 									<form-dropzone
@@ -499,9 +497,8 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
 			<section id="shared-messages">
 				<h2>Share complete messages across pickers</h2>
 				<p>
@@ -512,7 +509,15 @@
 					falls back to <code>other</code>. An instance attribute
 					still wins for that message.
 				</p>
-				<div class="demo-section" id="shared-message-defaults">
+				<p>
+					After editing the script, call <code>refresh()</code> on
+					each affected instance to update text without replacing its
+					input or previews. Invalid configuration is logged and keeps
+					the last usable text. See the
+					<a href="../#shared-messages-and-plural-wording">README</a>
+					for precedence, validation, and recovery.
+				</p>
+				<section class="demo-section" id="shared-message-defaults">
 					<h3>Two instances, one configuration</h3>
 					<p>
 						Choose or drop one or several reports. The first zone
@@ -522,6 +527,7 @@
 						feedback. Clearing the form also clears previews and
 						drop feedback.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -532,35 +538,46 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Shared plural messages and an instance override"
 									tabindex="0"
-								><code><mark>&lt;script type="application/json" data-form-dropzone-config&gt;
+									aria-label="Shared plural messages and an instance override"
+									data-language="html"
+								><code>&lt;script type=&quot;application/json&quot; data-form-dropzone-config=&quot;&quot;&gt;
   {
-    "received-message": {
-      "one": "Received one file: {files}.",
-      "other": "Received {count} files: {files}."
+    &quot;received-message&quot;: {
+      &quot;one&quot;: &quot;Received one file: {files}.&quot;,
+      &quot;other&quot;: &quot;Received {count} files: {files}.&quot;
     }
   }
-&lt;/script&gt;</mark>
-
-<mark>&lt;form-dropzone&gt;</mark>
-  &lt;label for="shared-reports"&gt;Choose reports&lt;/label&gt;
-  &lt;input id="shared-reports" name="reports" type="file"
-    accept=".pdf" multiple /&gt;
-<mark>&lt;/form-dropzone&gt;</mark>
-
-<mark>&lt;form-dropzone preview-images
-  received-message="Reference images: {files}."&gt;</mark>
-  &lt;label for="shared-references"&gt;Choose reference images&lt;/label&gt;
-  &lt;input id="shared-references" name="references" type="file"
-    accept="image/*" multiple /&gt;
-<mark>&lt;/form-dropzone&gt;</mark></code></pre>
+&lt;/script&gt;
+  <mark>&lt;form-dropzone&gt;</mark>
+    &lt;label for=&quot;shared-reports&quot;&gt;Choose reports&lt;/label&gt;
+    &lt;input
+      id=&quot;shared-reports&quot;
+      name=&quot;reports&quot;
+      type=&quot;file&quot;
+      accept=&quot;.pdf&quot;
+      multiple=&quot;&quot;
+    /&gt;
+  <mark>&lt;/form-dropzone&gt;</mark>
+  <mark>&lt;form-dropzone
+    preview-images=&quot;&quot;
+    received-message=&quot;Reference images: {files}.&quot;
+  &gt;</mark>
+    &lt;label for=&quot;shared-references&quot;&gt;Choose reference images&lt;/label&gt;
+    &lt;input
+      id=&quot;shared-references&quot;
+      name=&quot;references&quot;
+      type=&quot;file&quot;
+      accept=&quot;image/*&quot;
+      multiple=&quot;&quot;
+    /&gt;
+  <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<script
 									type="application/json"
-									data-form-dropzone-config
+									data-form-dropzone-config=""
 								>
 									{
 										"received-message": {
@@ -579,7 +596,7 @@
 											name="reports"
 											type="file"
 											accept=".pdf"
-											multiple
+											multiple=""
 										/>
 									</form-dropzone>
 									<div
@@ -589,7 +606,7 @@
 										<strong>Selected:</strong> No files
 									</div>
 									<form-dropzone
-										preview-images
+										preview-images=""
 										received-message="Reference images: {files}."
 									>
 										<label for="shared-references"
@@ -600,7 +617,7 @@
 											name="references"
 											type="file"
 											accept="image/*"
-											multiple
+											multiple=""
 										/>
 									</form-dropzone>
 									<div
@@ -616,17 +633,8 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<p>
-					After editing the script, call <code>refresh()</code> on
-					each affected instance to update text without replacing its
-					input or previews. Invalid configuration is logged and keeps
-					the last usable text. See the
-					<a href="../#shared-messages-and-plural-wording">README</a>
-					for precedence, validation, and recovery.
-				</p>
+				</section>
 			</section>
-
 			<section id="custom-styling">
 				<h2>Style the picker and previews</h2>
 				<p>
@@ -634,8 +642,7 @@
 					picker button, and previews. Keep the picker’s focus
 					indicator and a drag cue that doesn’t depend on color.
 				</p>
-
-				<div class="demo-section" id="styled-picker-previews">
+				<section class="demo-section" id="styled-picker-previews">
 					<h3>Left-aligned circular previews</h3>
 					<p>
 						The picker button is purple, the content aligns to the
@@ -643,6 +650,7 @@
 						drag, the dashed border becomes solid. The picker stays
 						visible with or without enhancement.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -653,71 +661,64 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Left-aligned circular previews code 7"
 									tabindex="0"
+									aria-label="Left-aligned circular previews code 7"
+									data-language="html"
 								><code>&lt;style&gt;
-  .custom-dropzone {
-    display: block;
-    align-items: start;
-    background: Canvas;
-    color: CanvasText;
-    border: 3px dashed currentColor;
-    border-radius: 1rem;
-    min-block-size: 10rem;
-    text-align: start;
-  }
-
-  .custom-dropzone.form-dropzone--drag-active {
-    border-style: solid;
-  }
-
-  .custom-dropzone.form-dropzone--enhanced {
-    display: flex;
-  }
-
-  .custom-dropzone input[type="file"] {
-    background: transparent;
-    color: inherit;
-    border: 0;
-    padding: 0;
-  }
-
-  .custom-dropzone input[type="file"]::file-selector-button {
-    background: #4f3ca7;
-    border: 1px solid currentColor;
-    border-radius: 0.5rem;
-    color: white;
-    cursor: pointer;
-    font: inherit;
-    margin-inline-end: 0.75rem;
-    padding: 0.65rem 1rem;
-  }
-
-  .custom-dropzone input[type="file"]::file-selector-button:hover {
-    background: #392b7a;
-  }
-
-  .custom-dropzone .form-dropzone__previews {
-    grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
-  }
-
-  .custom-dropzone .form-dropzone__preview-image {
-    border-radius: 50%;
-    max-block-size: 200px;
-    max-inline-size: 200px;
-  }
+<mark>.custom-dropzone {
+  display: block;
+  align-items: start;
+  background: Canvas;
+  color: CanvasText;
+  border: 3px dashed currentColor;
+  border-radius: 1rem;
+  min-block-size: 10rem;
+  text-align: start;
+}
+.custom-dropzone.form-dropzone--drag-active {
+  border-style: solid;
+}
+.custom-dropzone.form-dropzone--enhanced {
+  display: flex;
+}
+.custom-dropzone input[type='file'] {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+.custom-dropzone input[type='file']::file-selector-button {
+  background: #4f3ca7;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  margin-inline-end: 0.75rem;
+  padding: 0.65rem 1rem;
+}
+.custom-dropzone input[type='file']::file-selector-button:hover {
+  background: #392b7a;
+}
+.custom-dropzone .form-dropzone__previews {
+  grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
+}
+.custom-dropzone .form-dropzone__preview-image {
+  border-radius: 50%;
+  max-block-size: 200px;
+  max-inline-size: 200px;
+}</mark>
 &lt;/style&gt;
 
-<mark>&lt;form-dropzone
-  class="custom-dropzone"
-  preview-images&gt;</mark>
-  &lt;label for="styled-images"&gt;Choose profile images&lt;/label&gt;
+<mark>&lt;form-dropzone class=&quot;custom-dropzone&quot; preview-images=&quot;&quot;&gt;</mark>
+  &lt;label for=&quot;styled-images&quot;&gt;Choose profile images&lt;/label&gt;
   &lt;input
-    id="styled-images"
-    name="styled-images"
-    type="file"
-    accept="image/*"
-    multiple /&gt;
+    id=&quot;styled-images&quot;
+    name=&quot;styled-images&quot;
+    type=&quot;file&quot;
+    accept=&quot;image/*&quot;
+    multiple=&quot;&quot;
+  /&gt;
 <mark>&lt;/form-dropzone&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -725,7 +726,7 @@
 								<form action="#">
 									<form-dropzone
 										class="custom-dropzone"
-										preview-images
+										preview-images=""
 									>
 										<label for="styled-images"
 											>Choose profile images</label
@@ -735,7 +736,7 @@
 											name="styled-images"
 											type="file"
 											accept="image/*"
-											multiple
+											multiple=""
 										/>
 									</form-dropzone>
 									<div
@@ -748,10 +749,9 @@
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<section class="api-reference" id="api-reference">
+			<section id="api-reference">
 				<h2>API reference</h2>
 				<p>
 					For complete attribute, property, styling-hook,
@@ -772,85 +772,8 @@
 			</p>
 		</footer>
 
-		<script>
-			document.querySelectorAll('form').forEach((form) => {
-				form.addEventListener('submit', (event) => {
-					event.preventDefault();
-				});
-			});
-
-			document.querySelectorAll('[data-log-for]').forEach((log) => {
-				const input = document.getElementById(log.dataset.logFor);
-				const label = log.querySelector('strong');
-				if (!input || !label) {
-					return;
-				}
-				const emptyMessage = label.nextSibling.textContent.trim();
-				const update = () => {
-					const names = Array.from(input.files, (file) => file.name);
-					log.replaceChildren(
-						label,
-						` ${names.join(', ') || emptyMessage}`,
-					);
-				};
-				input.addEventListener('change', update);
-				input.form?.addEventListener('reset', (event) => {
-					setTimeout(() => {
-						if (!event.defaultPrevented) update();
-					}, 0);
-				});
-			});
-
-			document.querySelectorAll('[data-drop-for]').forEach((log) => {
-				const dropzone = document.getElementById(log.dataset.dropFor);
-				if (!dropzone) {
-					return;
-				}
-
-				const results = [...log.querySelectorAll('[data-outcome]')];
-				const emptyMessages = results.map(
-					(result) => result.textContent,
-				);
-				// Resets inside native callbacks still belong to that same drop.
-				let dropGeneration = 0;
-				let outcomeGeneration = 0;
-				dropzone.addEventListener(
-					'drop',
-					() => {
-						dropGeneration += 1;
-					},
-					true,
-				);
-				dropzone.addEventListener(
-					'form-dropzone:drop',
-					({ detail }) => {
-						outcomeGeneration = dropGeneration;
-						for (const [index, result] of results.entries()) {
-							const files = detail[result.dataset.outcome];
-							result.textContent =
-								files.map((file) => file.name).join(', ') ||
-								emptyMessages[index];
-						}
-					},
-				);
-				dropzone
-					.querySelector('input')
-					.form?.addEventListener('reset', (event) => {
-						const generation = dropGeneration;
-						setTimeout(() => {
-							if (
-								!event.defaultPrevented &&
-								outcomeGeneration <= generation
-							) {
-								results.forEach((result, index) => {
-									result.textContent = emptyMessages[index];
-								});
-							}
-						}, 0);
-					});
-			});
-		</script>
 		<script src="../define.js" type="module"></script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

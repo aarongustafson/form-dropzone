@@ -1,0 +1,21 @@
+{
+	"id": "esm-image-previews",
+	"title": "Image selection and previews",
+	"description": "esm-image-previews/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Image selection and previews code 1",
+		"live": "Live example"
+	},
+	"live": { "html": "esm-image-previews/example.html" },
+	"sources": [
+		{
+			"file": "esm-image-previews/example.html",
+			"language": "html",
+			"include": ["L1-L10"]
+		},
+		{ "file": "esm/registration.html", "language": "html" }
+	],
+	"storybook": false
+}

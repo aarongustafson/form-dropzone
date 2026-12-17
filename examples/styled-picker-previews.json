@@ -1,0 +1,24 @@
+{
+	"id": "styled-picker-previews",
+	"title": "Left-aligned circular previews",
+	"description": "styled-picker-previews/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Left-aligned circular previews code 7",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "styled-picker-previews/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" },
+		"styles": ["styled-picker-previews/styles.css"]
+	},
+	"sources": [
+		{ "file": "styled-picker-previews/styles.css", "language": "css" },
+		{
+			"file": "styled-picker-previews/example.html",
+			"language": "html",
+			"include": ["L2-L11"]
+		}
+	]
+}

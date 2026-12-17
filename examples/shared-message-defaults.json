@@ -1,0 +1,23 @@
+{
+	"id": "shared-message-defaults",
+	"title": "Two instances, one configuration",
+	"description": "shared-message-defaults/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Shared plural messages and an instance override",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "shared-message-defaults/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "shared-message-defaults/example.html",
+			"language": "html",
+			"include": ["L1-L8", "L10-L19", "L23-L35"]
+		}
+	],
+	"storybook": false
+}

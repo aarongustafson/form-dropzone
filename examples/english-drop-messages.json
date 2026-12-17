@@ -1,0 +1,22 @@
+{
+	"id": "english-drop-messages",
+	"title": "Custom English announcements",
+	"description": "english-drop-messages/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Custom English announcements code 4",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "english-drop-messages/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "english-drop-messages/example.html",
+			"language": "html",
+			"include": ["L2-L15"]
+		}
+	]
+}

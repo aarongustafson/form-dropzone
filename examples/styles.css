@@ -1,0 +1,8 @@
+.selection-log {
+	background: Field;
+	border-inline-start: 4px solid FieldText;
+	border-radius: 4px;
+	color: FieldText;
+	margin-block-start: 1rem;
+	padding: 0.75rem;
+}

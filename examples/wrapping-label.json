@@ -1,0 +1,22 @@
+{
+	"id": "wrapping-label",
+	"title": "Wrap the input in its label",
+	"description": "wrapping-label/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Input nested in its label code 6",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "wrapping-label/example.html",
+		"behavior": { "file": "selection.js", "export": "mount" }
+	},
+	"sources": [
+		{
+			"file": "wrapping-label/example.html",
+			"language": "html",
+			"include": ["L2-L7"]
+		}
+	]
+}

@@ -1,0 +1,43 @@
+.custom-dropzone {
+	display: block;
+	align-items: start;
+	background: Canvas;
+	color: CanvasText;
+	border: 3px dashed currentColor;
+	border-radius: 1rem;
+	min-block-size: 10rem;
+	text-align: start;
+}
+.custom-dropzone.form-dropzone--drag-active {
+	border-style: solid;
+}
+.custom-dropzone.form-dropzone--enhanced {
+	display: flex;
+}
+.custom-dropzone input[type='file'] {
+	background: transparent;
+	color: inherit;
+	border: 0;
+	padding: 0;
+}
+.custom-dropzone input[type='file']::file-selector-button {
+	background: #4f3ca7;
+	border: 1px solid currentColor;
+	border-radius: 0.5rem;
+	color: white;
+	cursor: pointer;
+	font: inherit;
+	margin-inline-end: 0.75rem;
+	padding: 0.65rem 1rem;
+}
+.custom-dropzone input[type='file']::file-selector-button:hover {
+	background: #392b7a;
+}
+.custom-dropzone .form-dropzone__previews {
+	grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
+}
+.custom-dropzone .form-dropzone__preview-image {
+	border-radius: 50%;
+	max-block-size: 200px;
+	max-inline-size: 200px;
+}

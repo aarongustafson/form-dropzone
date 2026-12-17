@@ -1,0 +1,14 @@
+<p>
+	One authored JSON script supplies page-wide defaults. Message objects can
+	use plural categories;
+	<code>other</code> is required. The nearest <code>lang</code> selects a
+	category, and a missing category falls back to <code>other</code>. An
+	instance attribute still wins for that message.
+</p>
+<p>
+	After editing the script, call <code>refresh()</code> on each affected
+	instance to update text without replacing its input or previews. Invalid
+	configuration is logged and keeps the last usable text. See the
+	<a href="../#shared-messages-and-plural-wording">README</a>
+	for precedence, validation, and recovery.
+</p>
