@@ -295,6 +295,9 @@ The drop-zone layout and interaction were inspired by Nikita Hlopov's article, [
 
 ## Development
 
+Follow [the development setup](CONTRIBUTING.md#development-setup) for the
+required Node.js/npm versions and a clean dependency install.
+
 Edit demo markup, prose, styles, and root-scoped behavior in
 [`examples/`](./examples/README.md), then run `npm run examples:build` and commit
 the generated files. `npm run examples:check` detects stale output, and
@@ -315,7 +318,6 @@ Failed tests retain traces in `test-results/`, uploaded as
 network data, so review their contents before sharing.
 
 ```bash
-npm install
 npm run test:run
 npm run test:types
 npm run test:coverage
