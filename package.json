@@ -52,7 +52,7 @@
 	"engines": {
 		"node": ">=22.0.0"
 	},
-	"packageManager": "npm@11.15.0",
+	"packageManager": "npm@12.2.3",
 	"scripts": {
 		"test": "vitest",
 		"test:ui": "vitest --ui",
@@ -96,5 +96,9 @@
 	"funding": {
 		"type": "github",
 		"url": "https://github.com/sponsors/aarongustafson"
+	},
+	"allowScripts": {
+		"fsevents": false,
+		"unrs-resolver": false
 	}
 }
