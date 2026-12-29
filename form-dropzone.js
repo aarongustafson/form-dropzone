@@ -752,6 +752,7 @@ export class FormDropzoneElement extends HTMLElement {
 
 			const image = document.createElement('img');
 			image.className = 'form-dropzone__preview-image';
+			// Keep this browser-created blob URL in an image context, never HTML.
 			image.src = url;
 			image.alt = '';
 
