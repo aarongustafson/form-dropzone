@@ -158,7 +158,7 @@ async function drag(
 }
 
 for (const demo of ['index.html', 'esm.html', 'unpkg.html']) {
-	test(`${demo}: every example has its own fragment destination`, async ({
+	test(`${demo}: every example and group has its own fragment destination`, async ({
 		page,
 	}) => {
 		await page.goto(`/demo/${demo}`);
@@ -168,6 +168,11 @@ for (const demo of ['index.html', 'esm.html', 'unpkg.html']) {
 		expect(new Set(ids).size).toBe(ids.length);
 		const examples = page.locator('.demo-section');
 		expect(await examples.count()).toBeGreaterThan(0);
+		const pairCount = await page.locator('.code-demo-pair').count();
+		expect(pairCount).toBeGreaterThan(0);
+		await expect(
+			page.locator('.demo-section > .code-demo-pair'),
+		).toHaveCount(pairCount);
 		for (const example of await examples.all()) {
 			const id = await example.getAttribute('id');
 			expect(id).toMatch(/^[a-z][a-z0-9]+(?:-[a-z0-9]+)+$/);
@@ -175,8 +180,11 @@ for (const demo of ['index.html', 'esm.html', 'unpkg.html']) {
 				location.hash = id;
 			}, id);
 			await expect(example).toBeInViewport();
-			await expect(example.locator('h2, h3').first()).toBeVisible();
-			await expect(example.locator('.code-demo-pair')).toHaveCount(1);
+			await expect(
+				example.locator(':scope > h2, :scope > h3'),
+			).toBeVisible();
+			const pairs = example.locator(':scope > .code-demo-pair');
+			if (await pairs.count()) await expect(pairs).toHaveCount(1);
 		}
 	});
 }
