@@ -1,4 +1,27 @@
 import { test, expect } from '@playwright/test';
+
+test('does not fetch behaviors when their example roots are absent', async ({
+	page,
+}) => {
+	const requests = [];
+	page.on('request', (request) => {
+		if (/\/examples\/.*\.js$/.test(request.url()))
+			requests.push(request.url());
+	});
+	await page.route('**/demo/behavior-scope.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>Behavior scope</title><main>Native fallback</main>',
+		}),
+	);
+	await page.goto('/demo/behavior-scope.html');
+	await page.evaluate(
+		() => import(new URL('./example-behaviors.js', location.href).href),
+	);
+	await expect(page.getByRole('main')).toHaveText('Native fallback');
+	expect(requests).toEqual([]);
+});
+
 for (const name of ['index', 'esm', 'unpkg']) {
 	test(`loads the staged ${name} page with native runtime requests and useful optional-enhancement failure`, async ({
 		page,
